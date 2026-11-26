@@ -71,181 +71,179 @@ permissions:
   contents: read
 jobs:
   finalize:
-    runs-on: ubuntu-latest
+    runs-on: self-hosted
     env:
       VERSION: ${{ github.event.inputs.version }}
     steps:
-    - name: Generate GitHub App token
-      id: app-token
-      uses: actions/create-github-app-token@v3
-      with:
-        client-id: ${{ vars.APP_CLIENT_ID }}
-        private-key: ${{ secrets.APP_ID_PRIVATE_KEY }}
-        owner: blanketops
-        repositories: environments-contract
+      - name: Generate GitHub App token
+        id: app-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_ID_PRIVATE_KEY }}
+          owner: blanketops
+          repositories: environments-contract
 
-    - name: Checkout
-      uses: actions/checkout@v7
-      with:
-        fetch-depth: 0
-        token: ${{ steps.app-token.outputs.token }}
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          token: ${{ steps.app-token.outputs.token }}
 
-    - name: Install buf
-      uses: bufbuild/buf-setup-action@v1
-    - name: Configure Go bin path
-      run: echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Configure Go bin path
+        run: echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
 
-    - name: Stage the API helpers
-      run: |
-        for script in api-commit.sh api-merge.sh api-merge-pr.sh api-pr.sh; do
-          git show "origin/release/${VERSION}:hack/${script}" > "${RUNNER_TEMP}/${script}" 2>/dev/null \
-            || git show "origin/main:hack/${script}" > "${RUNNER_TEMP}/${script}"
-          chmod +x "${RUNNER_TEMP}/${script}"
-        done
+      - name: Stage the API helpers
+        run: |
+          for script in api-commit.sh api-merge.sh api-merge-pr.sh api-pr.sh; do
+            git show "origin/release/${VERSION}:hack/${script}" > "${RUNNER_TEMP}/${script}" 2>/dev/null \
+              || git show "origin/main:hack/${script}" > "${RUNNER_TEMP}/${script}"
+            chmod +x "${RUNNER_TEMP}/${script}"
+          done
 
-    - name: Generate Developer App token
-      id: releaser-token
-      uses: actions/create-github-app-token@v3
-      with:
-        client-id: ${{ vars.DEVELOPER_CLIENT_ID }}
-        private-key: ${{ secrets.DEVELOPER_APP_PRIVATE_KEY }}
-        owner: blanketops
-        repositories: ${{ github.event.repository.name }}
+      - name: Generate Developer App token
+        id: releaser-token
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.DEVELOPER_CLIENT_ID }}
+          private-key: ${{ secrets.DEVELOPER_APP_PRIVATE_KEY }}
+          owner: blanketops
+          repositories: ${{ github.event.repository.name }}
 
-    - name: Releaser verify
-      env:
-        GH_TOKEN: ${{ steps.releaser-token.outputs.token }}
-      run: releaser verify -release "${VERSION}"
+      - name: Releaser verify
+        env:
+          GH_TOKEN: ${{ steps.releaser-token.outputs.token }}
+        run: releaser verify -release "${VERSION}"
 
-    - name: Merge release into main
-      env:
-        GH_TOKEN: ${{ steps.app-token.outputs.token }}
-      run: |
-        ahead=$(curl -sS --fail-with-body \
-            -H "Authorization: Bearer ${GH_TOKEN}" \
-            -H "Accept: application/vnd.github+json" \
-            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/compare/main...release/${VERSION}" \
-          | jq -r '.ahead_by')
-        if [ "$ahead" = "0" ]; then
-          echo "::notice::release/${VERSION} is already in main (its pull request was merged); nothing to merge"
+      - name: Merge release into main
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          ahead=$(curl -sS --fail-with-body \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/compare/main...release/${VERSION}" \
+            | jq -r '.ahead_by')
+          if [ "$ahead" = "0" ]; then
+            echo "::notice::release/${VERSION} is already in main (its pull request was merged); nothing to merge"
+            git fetch --quiet origin main
+            git checkout --quiet --detach origin/main
+            exit 0
+          fi
+          "${RUNNER_TEMP}/api-merge-pr.sh" main "release/${VERSION}" \
+            "release: merge release/${VERSION} into main"
           git fetch --quiet origin main
           git checkout --quiet --detach origin/main
-          exit 0
-        fi
-        "${RUNNER_TEMP}/api-merge-pr.sh" main "release/${VERSION}" \
-          "release: merge release/${VERSION} into main"
-        git fetch --quiet origin main
-        git checkout --quiet --detach origin/main
 
-    - name: Generate protobuf Go contracts
-      run: |
-        buf --version
-        buf generate
+      - name: Generate protobuf Go contracts
+        run: |
+          buf --version
+          buf generate
 
-    - name: Commit generated Go contracts
-      env:
-        GH_TOKEN: ${{ steps.app-token.outputs.token }}
-      run: |
-        if [ -z "$(git status --porcelain)" ]; then
-          echo "::notice::No generated contract changes to commit"
-          exit 0
-        fi
-        paths=$(git status --porcelain | awk '{print $2}')
-        "${RUNNER_TEMP}/api-pr.sh" main "release/${VERSION}-buf-gen" \
-          "feat(contract): generate Go contracts for ${VERSION} [skip ci]" ${paths}
-        git fetch --quiet origin main
-        git checkout --quiet --detach origin/main
+      - name: Commit generated Go contracts
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          if [ -z "$(git status --porcelain)" ]; then
+            echo "::notice::No generated contract changes to commit"
+            exit 0
+          fi
+          paths=$(git status --porcelain | awk '{print $2}')
+          "${RUNNER_TEMP}/api-pr.sh" main "release/${VERSION}-buf-gen" \
+            "feat(contract): generate Go contracts for ${VERSION} [skip ci]" ${paths}
+          git fetch --quiet origin main
+          git checkout --quiet --detach origin/main
 
-    - name: Install gomarkdoc
-      run: go install github.com/princjef/gomarkdoc/cmd/gomarkdoc@latest
+      - name: Install gomarkdoc
+        run: go install github.com/princjef/gomarkdoc/cmd/gomarkdoc@latest
 
-    - name: Generate code docs
-      run: |
-        mkdir -p docs/code
-        gomarkdoc --output 'docs/code/{{.Dir}}.md' ./...
+      - name: Generate code docs
+        run: |
+          mkdir -p docs/code
+          gomarkdoc --output 'docs/code/{{.Dir}}.md' ./...
 
-    - name: Commit code docs
-      env:
-        GH_TOKEN: ${{ steps.app-token.outputs.token }}
-      run: |
-        "${RUNNER_TEMP}/api-pr.sh" main "release/${VERSION}-docs" \
-          "docs: auto-generate code documentation [skip ci]" docs/code
-        git fetch --quiet origin main
-        git checkout --quiet --detach origin/main
+      - name: Commit code docs
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          "${RUNNER_TEMP}/api-pr.sh" main "release/${VERSION}-docs" \
+            "docs: auto-generate code documentation [skip ci]" docs/code
+          git fetch --quiet origin main
+          git checkout --quiet --detach origin/main
 
-    - name: git-cliff version
-      run: git-cliff --version
+      - name: git-cliff version
+        run: git-cliff --version
 
-    - name: Generate CHANGELOG.md
-      run: git-cliff --config .cliff.toml --tag "${VERSION}" --output CHANGELOG.md
+      - name: Generate CHANGELOG.md
+        run: git-cliff --config .cliff.toml --tag "${VERSION}" --output CHANGELOG.md
 
-    - name: Commit changelog
-      env:
-        GH_TOKEN: ${{ steps.app-token.outputs.token }}
-      run: |
-        "${RUNNER_TEMP}/api-pr.sh" main "release/${VERSION}-changelog" \
-          "chore(release): update changelog for ${VERSION}" CHANGELOG.md
-        git fetch --quiet origin main
-        git checkout --quiet --detach origin/main
+      - name: Commit changelog
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          "${RUNNER_TEMP}/api-pr.sh" main "release/${VERSION}-changelog" \
+            "chore(release): update changelog for ${VERSION}" CHANGELOG.md
+          git fetch --quiet origin main
+          git checkout --quiet --detach origin/main
 
-    - name: Tag release
-      env:
-        GH_TOKEN: ${{ steps.app-token.outputs.token }}
-      run: |
-        sha=$(git rev-parse HEAD)
-        jq -n --arg ref "refs/tags/${VERSION}" --arg sha "$sha" '{ref: $ref, sha: $sha}' \
-          | curl -sS --fail-with-body -X POST \
-              -H "Authorization: bearer ${GH_TOKEN}" \
-              -H "Accept: application/vnd.github+json" \
-              --data-binary @- \
-              "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/git/refs" >/dev/null
-        echo "Tagged ${sha} as ${VERSION}"
-        echo "tag_sha=${sha}" >> "$GITHUB_OUTPUT"
+      - name: Tag release
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          sha=$(git rev-parse HEAD)
+          jq -n --arg ref "refs/tags/${VERSION}" --arg sha "$sha" '{ref: $ref, sha: $sha}' \
+            | curl -sS --fail-with-body -X POST \
+                -H "Authorization: bearer ${GH_TOKEN}" \
+                -H "Accept: application/vnd.github+json" \
+                --data-binary @- \
+                "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/git/refs" >/dev/null
+          echo "Tagged ${sha} as ${VERSION}"
+          echo "tag_sha=${sha}" >> "$GITHUB_OUTPUT"
 
-    - name: Merge main back into develop
-      env:
-        GH_TOKEN: ${{ steps.app-token.outputs.token }}
-      run: |
-        "${RUNNER_TEMP}/api-merge.sh" develop main \
-          "chore: sync develop with main after release/${VERSION}"
+      - name: Merge main back into develop
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          "${RUNNER_TEMP}/api-merge.sh" develop main \
+            "chore: sync develop with main after release/${VERSION}"
 
-    - name: Delete release branch
-      id: delete-branch
-      env:
-        GH_TOKEN: ${{ steps.app-token.outputs.token }}
-      run: |
-        status=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
-          -H "Authorization: bearer ${GH_TOKEN}" \
-          -H "Accept: application/vnd.github+json" \
-          "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/git/refs/heads/release/${VERSION}")
-        if [ "$status" = 204 ]; then
-          echo "deleted=yes" >> "$GITHUB_OUTPUT"
-        else
-          echo "::warning::release/${VERSION} was not deleted (HTTP ${status}); a branch rule may protect it"
-          echo "deleted=no" >> "$GITHUB_OUTPUT"
-        fi
+      - name: Delete release branch
+        id: delete-branch
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          status=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
+            -H "Authorization: bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/git/refs/heads/release/${VERSION}")
+          if [ "$status" = 204 ]; then
+            echo "deleted=yes" >> "$GITHUB_OUTPUT"
+          else
+            echo "::warning::release/${VERSION} was not deleted (HTTP ${status}); a branch rule may protect it"
+            echo "deleted=no" >> "$GITHUB_OUTPUT"
+          fi
 
-    - name: Release Summary
-      run: |
-        cat >> $GITHUB_STEP_SUMMARY <<EOF
-        # 🎉 Release Finalized
+      - name: Release Summary
+        run: |
+          cat >> $GITHUB_STEP_SUMMARY <<EOF
+          # 🎉 Release Finalized
 
-        **Version:** \`${{ github.event.inputs.version }}\`
+          **Version:** \`${{ github.event.inputs.version }}\`
 
-        ## Completed
+          ## Completed
 
-        - Merged \`release/${{ github.event.inputs.version }}\` into \`main\`
-        - Generated and committed protobuf Go contracts on \`main\`
-        - Regenerated the code docs and the changelog on \`main\`
-        - Created Git tag \`${{ github.event.inputs.version }}\` on the changelog commit
-        - Synced \`main\` back into \`develop\`
-        - Release branch deleted: ${{ steps.delete-branch.outputs.deleted }}
+          - Merged \`release/${{ github.event.inputs.version }}\` into \`main\`
+          - Generated and committed protobuf Go contracts on \`main\`
+          - Regenerated the code docs and the changelog on \`main\`
+          - Created Git tag \`${{ github.event.inputs.version }}\` on the changelog commit
+          - Synced \`main\` back into \`develop\`
+          - Release branch deleted: ${{ steps.delete-branch.outputs.deleted }}
 
-        ## Branch Flow
+          ## Branch Flow
 
-        release/${{ github.event.inputs.version }} → main → develop
+          release/${{ github.event.inputs.version }} → main → develop
 
-        ## Next Steps
+          ## Next Steps
 
-        - Creating the tag triggers the **Release** workflow, which builds and signs the binaries and publishes the GitHub Release.
-        EOF
+          - Creating the tag triggers the **Release** workflow, which builds and signs the binaries and publishes the GitHub Release.
+          EOF
