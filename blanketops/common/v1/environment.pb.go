@@ -163,6 +163,8 @@ const (
 	SecretStoreProvider_SECRET_STORE_PROVIDER_GCP SecretStoreProvider_SecretStoreProvider = 3
 	// Azure Key Vault via ESO.
 	SecretStoreProvider_SECRET_STORE_PROVIDER_AZURE SecretStoreProvider_SecretStoreProvider = 4
+	// In-cluster secrets (dev only) — no external backend.
+	SecretStoreProvider_SECRET_STORE_PROVIDER_LOCAL SecretStoreProvider_SecretStoreProvider = 5
 )
 
 // Enum value maps for SecretStoreProvider_SecretStoreProvider.
@@ -173,6 +175,7 @@ var (
 		2: "SECRET_STORE_PROVIDER_VAULT",
 		3: "SECRET_STORE_PROVIDER_GCP",
 		4: "SECRET_STORE_PROVIDER_AZURE",
+		5: "SECRET_STORE_PROVIDER_LOCAL",
 	}
 	SecretStoreProvider_SecretStoreProvider_value = map[string]int32{
 		"SECRET_STORE_PROVIDER_UNSPECIFIED": 0,
@@ -180,6 +183,7 @@ var (
 		"SECRET_STORE_PROVIDER_VAULT":       2,
 		"SECRET_STORE_PROVIDER_GCP":         3,
 		"SECRET_STORE_PROVIDER_AZURE":       4,
+		"SECRET_STORE_PROVIDER_LOCAL":       5,
 	}
 )
 
@@ -800,15 +804,16 @@ const file_blanketops_common_v1_environment_proto_rawDesc = "" +
 	"\x1cENVIRONMENT_TYPE_DEVELOPMENT\x10\x01\x12\x1c\n" +
 	"\x18ENVIRONMENT_TYPE_STAGING\x10\x02\x12\x1f\n" +
 	"\x1bENVIRONMENT_TYPE_PRODUCTION\x10\x03\x12\x1c\n" +
-	"\x18ENVIRONMENT_TYPE_TESTING\x10\x04\"\xc7\x02\n" +
+	"\x18ENVIRONMENT_TYPE_TESTING\x10\x04\"\xe8\x02\n" +
 	"\x13SecretStoreProvider\x12q\n" +
-	"\x15secret_store_provider\x18\x01 \x01(\x0e2=.blanketops.common.v1.SecretStoreProvider.SecretStoreProviderR\x13secretStoreProvider\"\xbc\x01\n" +
+	"\x15secret_store_provider\x18\x01 \x01(\x0e2=.blanketops.common.v1.SecretStoreProvider.SecretStoreProviderR\x13secretStoreProvider\"\xdd\x01\n" +
 	"\x13SecretStoreProvider\x12%\n" +
 	"!SECRET_STORE_PROVIDER_UNSPECIFIED\x10\x00\x12\x1d\n" +
 	"\x19SECRET_STORE_PROVIDER_AWS\x10\x01\x12\x1f\n" +
 	"\x1bSECRET_STORE_PROVIDER_VAULT\x10\x02\x12\x1d\n" +
 	"\x19SECRET_STORE_PROVIDER_GCP\x10\x03\x12\x1f\n" +
-	"\x1bSECRET_STORE_PROVIDER_AZURE\x10\x04\"\xc5\x01\n" +
+	"\x1bSECRET_STORE_PROVIDER_AZURE\x10\x04\x12\x1f\n" +
+	"\x1bSECRET_STORE_PROVIDER_LOCAL\x10\x05\"\xc5\x01\n" +
 	"\x16VaultSecretStoreConfig\x12\x18\n" +
 	"\aaddress\x18\x01 \x01(\tR\aaddress\x12\x12\n" +
 	"\x04path\x18\x02 \x01(\tR\x04path\x12\x12\n" +

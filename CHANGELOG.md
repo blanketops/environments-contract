@@ -1,3 +1,9 @@
+## [0.6.9] - 2026-11-28
+
+### 🚀 Features
+
+- *(proto)* Add SECRET_STORE_PROVIDER_LOCAL for in-cluster development environments [skip ci]
+
 ## [0.6.8] - 2026-11-20
 
 ### 🚀 Features
