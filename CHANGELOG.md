@@ -1,9 +1,26 @@
+## [0.7.0] - 2026-11-29
+
+### 📚 Documentation
+
+- Auto-generate code documentation [skip ci] (#225)
+
+### 💼 Other
+
+- Merge release/v0.7.0 into main
 ## [0.6.9] - 2026-11-28
 
-### 🚀 Features
+### ⚙️ Miscellaneous Tasks
 
-- *(proto)* Add SECRET_STORE_PROVIDER_LOCAL for in-cluster development environments [skip ci]
+- Sync develop with main after release/v0.6.8
+- Switch self-hosted runners to GitHub-hosted ubuntu-latest
+- Install cosign/ko/crane/syft/buf on hosted runners
+- *(release)* Prepare v0.6.9
+- Switch all workflows to GitHub-hosted runners
+- Revert to self-hosted runners
 
+### ◀️ Revert
+
+- Restore self-hosted runners (billing blocks hosted runners)
 ## [0.6.8] - 2026-11-20
 
 ### 🚀 Features
@@ -17,6 +34,7 @@
 ### ⚙️ Miscellaneous Tasks
 
 - Sync develop with main after release/v0.6.7
+- *(release)* Update changelog for v0.6.8 (#219)
 
 ### 💼 Other
 
