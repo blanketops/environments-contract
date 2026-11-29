@@ -1,8 +1,17 @@
+## [0.7.1] - 2026-11-29
+
+### ⚙️ Miscellaneous Tasks
+
+- Sync develop with main after release/v0.7.0
 ## [0.7.0] - 2026-11-29
 
 ### 📚 Documentation
 
 - Auto-generate code documentation [skip ci] (#225)
+
+### ⚙️ Miscellaneous Tasks
+
+- *(release)* Update changelog for v0.7.0 (#226)
 
 ### 💼 Other
 
