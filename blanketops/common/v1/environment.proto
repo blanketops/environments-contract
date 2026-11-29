@@ -57,6 +57,8 @@ message SecretStoreProvider {
    SECRET_STORE_PROVIDER_GCP = 3;
    // Azure Key Vault via ESO.
    SECRET_STORE_PROVIDER_AZURE = 4;
+   // In-cluster secrets (dev only) — no external backend.
+   SECRET_STORE_PROVIDER_LOCAL = 5;
  }
   SecretStoreProvider secret_store_provider = 1;
 }
