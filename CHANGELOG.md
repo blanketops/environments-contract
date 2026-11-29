@@ -1,8 +1,18 @@
+## [0.7.2] - 2026-11-29
+
+### ⚙️ Miscellaneous Tasks
+
+- Sync develop with main after release/v0.7.1
+
+### 💼 Other
+
+- Merge release/v0.7.2 into main
 ## [0.7.1] - 2026-11-29
 
 ### ⚙️ Miscellaneous Tasks
 
 - Sync develop with main after release/v0.7.0
+- *(release)* Update changelog for v0.7.1 (#232)
 ## [0.7.0] - 2026-11-29
 
 ### 📚 Documentation
