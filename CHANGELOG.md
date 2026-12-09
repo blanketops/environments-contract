@@ -1,8 +1,26 @@
+## [0.7.3] - 2026-12-09
+
+### 🚀 Features
+
+- *(githubevent)* Add optional ingress_host field to GitHubEventSpec
+
+### 📚 Documentation
+
+- Auto-generate code documentation [skip ci] (#246)
+
+### ⚙️ Miscellaneous Tasks
+
+- Sync develop with main after release/v0.7.2
+
+### 💼 Other
+
+- Merge release/v0.7.3 into main
 ## [0.7.2] - 2026-11-29
 
 ### ⚙️ Miscellaneous Tasks
 
 - Sync develop with main after release/v0.7.1
+- *(release)* Update changelog for v0.7.2 (#239)
 
 ### 💼 Other
 
