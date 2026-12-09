@@ -1,3 +1,13 @@
+## [0.7.4] - 2026-12-09
+
+### ⚙️ Miscellaneous Tasks
+
+- Sync develop with main after release/v0.7.3
+- *(ci)* Bump anchore/sbom-action from 0.24.3 to 0.24.4
+
+### 💼 Other
+
+- Merge release/v0.7.4 into main
 ## [0.7.3] - 2026-12-09
 
 ### 🚀 Features
@@ -11,6 +21,7 @@
 ### ⚙️ Miscellaneous Tasks
 
 - Sync develop with main after release/v0.7.2
+- *(release)* Update changelog for v0.7.3 (#247)
 
 ### 💼 Other
 
