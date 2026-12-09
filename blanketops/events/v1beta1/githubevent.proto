@@ -64,6 +64,10 @@ message GitHubEventSpec {
   // used to verify the delivery signature.
   // Sourced from the environment SecretStore via ExternalSecret.
   string webhook_secret_ref = 8;
+  // Optional ingress host for the GitHub EventSource.
+  // If set, an Ingress is created to expose the EventSource webhook endpoint.
+  // e.g. github-events.example.com
+  string ingress_host = 9;
 }
 
 // Status (observed state)

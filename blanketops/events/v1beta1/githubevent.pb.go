@@ -132,8 +132,12 @@ type GitHubEventSpec struct {
 	// used to verify the delivery signature.
 	// Sourced from the environment SecretStore via ExternalSecret.
 	WebhookSecretRef string `protobuf:"bytes,8,opt,name=webhook_secret_ref,json=webhookSecretRef,proto3" json:"webhook_secret_ref,omitempty"`
-	unknownFields    protoimpl.UnknownFields
-	sizeCache        protoimpl.SizeCache
+	// Optional ingress host for the GitHub EventSource.
+	// If set, an Ingress is created to expose the EventSource webhook endpoint.
+	// e.g. github-events.example.com
+	IngressHost   string `protobuf:"bytes,9,opt,name=ingress_host,json=ingressHost,proto3" json:"ingress_host,omitempty"`
+	unknownFields protoimpl.UnknownFields
+	sizeCache     protoimpl.SizeCache
 }
 
 func (x *GitHubEventSpec) Reset() {
@@ -218,6 +222,13 @@ func (x *GitHubEventSpec) GetOccurredAt() *timestamppb.Timestamp {
 func (x *GitHubEventSpec) GetWebhookSecretRef() string {
 	if x != nil {
 		return x.WebhookSecretRef
+	}
+	return ""
+}
+
+func (x *GitHubEventSpec) GetIngressHost() string {
+	if x != nil {
+		return x.IngressHost
 	}
 	return ""
 }
@@ -838,7 +849,7 @@ const file_blanketops_events_v1beta1_githubevent_proto_rawDesc = "" +
 	"\vGitHubEvent\x12:\n" +
 	"\bmetadata\x18\x01 \x01(\v2\x1e.blanketops.common.v1.MetadataR\bmetadata\x12>\n" +
 	"\x04spec\x18\x02 \x01(\v2*.blanketops.events.v1beta1.GitHubEventSpecR\x04spec\x12D\n" +
-	"\x06status\x18\x03 \x01(\v2,.blanketops.events.v1beta1.GitHubEventStatusR\x06status\"\xc4\x02\n" +
+	"\x06status\x18\x03 \x01(\v2,.blanketops.events.v1beta1.GitHubEventStatusR\x06status\"\xe7\x02\n" +
 	"\x0fGitHubEventSpec\x12\x1e\n" +
 	"\n" +
 	"repository\x18\x01 \x01(\tR\n" +
@@ -852,7 +863,8 @@ const file_blanketops_events_v1beta1_githubevent_proto_rawDesc = "" +
 	"\bevent_id\x18\x06 \x01(\tR\aeventId\x12;\n" +
 	"\voccurred_at\x18\a \x01(\v2\x1a.google.protobuf.TimestampR\n" +
 	"occurredAt\x12,\n" +
-	"\x12webhook_secret_ref\x18\b \x01(\tR\x10webhookSecretRef\"\xc9\x01\n" +
+	"\x12webhook_secret_ref\x18\b \x01(\tR\x10webhookSecretRef\x12!\n" +
+	"\fingress_host\x18\t \x01(\tR\vingressHost\"\xc9\x01\n" +
 	"\x11GitHubEventStatus\x12\x1a\n" +
 	"\baccepted\x18\x01 \x01(\bR\baccepted\x12\x1c\n" +
 	"\ttriggered\x18\x02 \x01(\bR\ttriggered\x12#\n" +
