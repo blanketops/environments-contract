@@ -73,6 +73,7 @@ import "github.com/blanketops/environments-contract/blanketops/events/v1beta1"
   - [func \(x \*GitHubEventSpec\) GetCommitSha\(\) string](<#GitHubEventSpec.GetCommitSha>)
   - [func \(x \*GitHubEventSpec\) GetEventId\(\) string](<#GitHubEventSpec.GetEventId>)
   - [func \(x \*GitHubEventSpec\) GetEventType\(\) \*v1.GitHubEventType](<#GitHubEventSpec.GetEventType>)
+  - [func \(x \*GitHubEventSpec\) GetIngressHost\(\) string](<#GitHubEventSpec.GetIngressHost>)
   - [func \(x \*GitHubEventSpec\) GetOccurredAt\(\) \*timestamppb.Timestamp](<#GitHubEventSpec.GetOccurredAt>)
   - [func \(x \*GitHubEventSpec\) GetRef\(\) string](<#GitHubEventSpec.GetRef>)
   - [func \(x \*GitHubEventSpec\) GetRepository\(\) string](<#GitHubEventSpec.GetRepository>)
@@ -812,6 +813,10 @@ type GitHubEventSpec struct {
     // used to verify the delivery signature.
     // Sourced from the environment SecretStore via ExternalSecret.
     WebhookSecretRef string `protobuf:"bytes,8,opt,name=webhook_secret_ref,json=webhookSecretRef,proto3" json:"webhook_secret_ref,omitempty"`
+    // Optional ingress host for the GitHub EventSource.
+    // If set, an Ingress is created to expose the EventSource webhook endpoint.
+    // e.g. github-events.example.com
+    IngressHost string `protobuf:"bytes,9,opt,name=ingress_host,json=ingressHost,proto3" json:"ingress_host,omitempty"`
     // contains filtered or unexported fields
 }
 ```
@@ -857,6 +862,15 @@ func (x *GitHubEventSpec) GetEventId() string
 
 ```go
 func (x *GitHubEventSpec) GetEventType() *v1.GitHubEventType
+```
+
+
+
+<a name="GitHubEventSpec.GetIngressHost"></a>
+### func \(\*GitHubEventSpec\) GetIngressHost
+
+```go
+func (x *GitHubEventSpec) GetIngressHost() string
 ```
 
 
