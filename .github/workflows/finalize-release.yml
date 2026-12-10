@@ -117,7 +117,7 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           ahead=$(curl -sS --fail-with-body \
-              -H "Authorization: Bearer ***" \
+              -H "Authorization: Bearer ${GH_TOKEN}" \
               -H "Accept: application/vnd.github+json" \
               "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/compare/main...release/${VERSION}" \
             | jq -r '.ahead_by')
@@ -148,9 +148,9 @@ jobs:
             echo "::notice::No generated contract changes to commit"
             exit 0
           fi
-          paths=$(git status --porcelain | awk '{print $2}')
+          mapfile -d '' -t changed_paths < <(git status --porcelain -z | awk -v RS='\0' -v ORS='\0' '{ sub(/^.../, ""); print }')
           "${RUNNER_TEMP}/api-pr.sh" main "release/${VERSION}-buf-gen" \
-            "feat(contract): generate Go contracts for ${VERSION} [skip ci]" ${paths}
+            "feat(contract): generate Go contracts for ${VERSION} [skip ci]" "${changed_paths[@]}"
           git fetch --quiet origin main
           git checkout --quiet --detach origin/main
 
@@ -168,6 +168,10 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          if [ -z "$(git status --porcelain -- docs/code)" ]; then
+            echo "::notice::No code docs changes to commit"
+            exit 0
+          fi
           "${RUNNER_TEMP}/api-pr.sh" main "release/${VERSION}-docs" \
             "docs: auto-generate code documentation [skip ci]" docs/code
           git fetch --quiet origin main
@@ -183,19 +187,24 @@ jobs:
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
+          if [ -z "$(git status --porcelain -- CHANGELOG.md)" ]; then
+            echo "::notice::No CHANGELOG.md changes to commit"
+            exit 0
+          fi
           "${RUNNER_TEMP}/api-pr.sh" main "release/${VERSION}-changelog" \
             "chore(release): update changelog for ${VERSION}" CHANGELOG.md
           git fetch --quiet origin main
           git checkout --quiet --detach origin/main
 
       - name: Tag release
+        id: tag-release
         env:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           sha=$(git rev-parse HEAD)
           jq -n --arg ref "refs/tags/${VERSION}" --arg sha "$sha" '{ref: $ref, sha: $sha}' \
             | curl -sS --fail-with-body -X POST \
-                -H "Authorization: bearer ${GH_TOKEN}" \
+                -H "Authorization: Bearer ${GH_TOKEN}" \
                 -H "Accept: application/vnd.github+json" \
                 --data-binary @- \
                 "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/git/refs" >/dev/null
@@ -215,7 +224,7 @@ jobs:
           GH_TOKEN: ${{ steps.app-token.outputs.token }}
         run: |
           status=$(curl -sS -o /dev/null -w '%{http_code}' -X DELETE \
-            -H "Authorization: bearer ${GH_TOKEN}" \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
             -H "Accept: application/vnd.github+json" \
             "${GITHUB_API_URL}/repos/${GITHUB_REPOSITORY}/git/refs/heads/release/${VERSION}")
           if [ "$status" = 204 ]; then
@@ -227,7 +236,7 @@ jobs:
 
       - name: Release Summary
         run: |
-          cat >> $GITHUB_STEP_SUMMARY <<EOF
+          cat >> "$GITHUB_STEP_SUMMARY" <<EOF
           # 🎉 Release Finalized
 
           **Version:** \`${{ github.event.inputs.version }}\`
