@@ -1,9 +1,29 @@
+## [0.7.5] - 2026-12-10
+
+### 🚀 Features
+
+- *(contract)* Generate Go contracts for v0.7.5 [skip ci] (#258)
+
+### 📚 Documentation
+
+- Auto-generate code documentation [skip ci] (#259)
+
+### ⚙️ Miscellaneous Tasks
+
+- Sync develop with main after release/v0.7.4
+- *(finalize-release)* Add protobuf generation and commit steps
+- *(contract)* Regenerate v1alpha1 GitHubEvent proto with IngressHost
+
+### 💼 Other
+
+- Merge release/v0.7.5 into main
 ## [0.7.4] - 2026-12-09
 
 ### ⚙️ Miscellaneous Tasks
 
 - Sync develop with main after release/v0.7.3
 - *(ci)* Bump anchore/sbom-action from 0.24.3 to 0.24.4
+- *(release)* Update changelog for v0.7.4 (#253)
 
 ### 💼 Other
 
